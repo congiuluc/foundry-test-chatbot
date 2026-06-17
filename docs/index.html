@@ -7,6 +7,17 @@
     <meta name="description"
         content="Embed the Foundry Chatbot widget on any website with a single script tag. Full reference of data-* options, theming and examples." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+        // Apply the saved (or preferred) theme before paint to avoid a flash.
+        (function () {
+            try {
+                var saved = localStorage.getItem("docs-theme");
+                var theme = saved
+                    || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+                document.documentElement.setAttribute("data-theme", theme);
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
     <style>
         :root {
             --bg: #0b1120;
@@ -268,9 +279,123 @@
             color: var(--muted);
             font-size: 0.9rem;
         }
+
+        /* ---- Light theme overrides ---- */
+        :root[data-theme="light"] {
+            --bg: #eef2f7;
+            --surface: #ffffff;
+            --surface-2: #e2e8f0;
+            --border: #d3dcea;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #2563eb;
+            --accent-2: #1d4ed8;
+            --code-bg: #0f172a;
+        }
+
+        :root[data-theme="light"] body {
+            background:
+                radial-gradient(1200px 600px at 80% -10%, rgba(37, 99, 235, 0.10), transparent 60%),
+                var(--bg);
+        }
+
+        :root[data-theme="light"] a {
+            color: var(--accent);
+        }
+
+        :root[data-theme="light"] h1 {
+            background: linear-gradient(180deg, #1e293b, #2563eb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        :root[data-theme="light"] p {
+            color: #334155;
+        }
+
+        :root[data-theme="light"] th {
+            color: #0f172a;
+        }
+
+        :root[data-theme="light"] .badge {
+            background: rgba(226, 232, 240, 0.7);
+        }
+
+        :root[data-theme="light"] .card {
+            background: linear-gradient(180deg, #ffffff, #f8fafc);
+        }
+
+        :root[data-theme="light"] .note {
+            color: #334155;
+        }
+
+        :root[data-theme="light"] :not(pre) > code {
+            color: #0f172a;
+            background: rgba(148, 163, 184, 0.2);
+        }
+
+        /* ---- Theme toggle button ---- */
+        .theme-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 50;
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.25);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent);
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .theme-toggle .icon-sun {
+            display: none;
+        }
+
+        :root[data-theme="light"] .theme-toggle .icon-sun {
+            display: block;
+        }
+
+        :root[data-theme="light"] .theme-toggle .icon-moon {
+            display: none;
+        }
     </style>
 </head>
 <body>
+    <button class="theme-toggle" id="themeToggle" type="button"
+        aria-label="Toggle dark and light theme" title="Toggle theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+    </button>
     <header class="hero">
         <span class="badge">Foundry Chatbot · Embeddable widget</span>
         <h1>Add an AI chat widget with one line</h1>
@@ -280,6 +405,9 @@
             required on the host page.
         </p>
         <div class="badges">
+            <a href="https://hub.docker.com/repository/docker/congiuluc/foundry-test-chatbot"><img
+                src="https://img.shields.io/docker/pulls/congiuluc/foundry-test-chatbot?logo=docker&label=Docker%20Hub"
+                alt="Docker Hub" /></a>
             <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" />
             <img src="https://img.shields.io/badge/.NET-10-512BD4.svg" alt=".NET 10" />
             <img src="https://img.shields.io/badge/TypeScript-widget-3178C6.svg"
@@ -289,10 +417,19 @@
             <img src="https://img.shields.io/badge/dependencies-0-success.svg"
                 alt="Zero dependencies" />
         </div>
+        <p class="lede" style="margin-top: 14px;">
+            Prefer to run the backend yourself? The ready-to-use container image is on
+            <a href="https://hub.docker.com/repository/docker/congiuluc/foundry-test-chatbot"><strong>Docker
+            Hub</strong></a> (registry <code>docker.io</code>) &mdash; deploy it to
+            <a href="#deploy">Azure App Service, Container Apps, or AKS</a>. Source on
+            <a href="https://github.com/congiuluc/foundry-test-chatbot"><strong>GitHub</strong></a>.
+        </p>
         <div class="cta">
             <a class="btn primary" href="#quick-start">Quick start</a>
             <a class="btn" href="#options">Options reference</a>
             <a class="btn" href="#deploy">Deploy</a>
+            <a class="btn" href="https://hub.docker.com/repository/docker/congiuluc/foundry-test-chatbot">Docker Hub image</a>
+            <a class="btn" href="https://github.com/congiuluc/foundry-test-chatbot">GitHub repo</a>
         </div>
         <figure class="preview">
             <img src="widget-preview.png"
@@ -472,9 +609,112 @@
             <h2>Deploying the backend</h2>
             <p>
                 The widget is served by the .NET 10 <strong>ChatApp</strong> backend, which also
-                exposes the streaming chat API. Build the widget bundle, then ship the app as a
-                container.
+                exposes the streaming chat API. The easiest way to run it is the published
+                container image; you can also build and ship your own.
             </p>
+
+            <h3>Run the published image</h3>
+            <p>
+                No build required. The image is published on
+                <a href="https://hub.docker.com/repository/docker/congiuluc/foundry-test-chatbot">Docker Hub</a>
+                (registry <code>docker.io</code>):
+            </p>
+            <pre><button class="copy" data-copy>Copy</button>docker run -p 8080:8080 \
+    -e AI_MODE=model \
+    -e AZURE_OPENAI_ENDPOINT="https://&lt;your-resource&gt;.openai.azure.com/" \
+    -e AZURE_OPENAI_DEPLOYMENT_NAME="gpt-4o-mini" \
+    -e AZURE_OPENAI_API_KEY="&lt;your-api-key&gt;" \
+    congiuluc/foundry-test-chatbot:latest</pre>
+            <p class="note">
+                Use the image name <code>congiuluc/foundry-test-chatbot:latest</code> &mdash; do
+                <strong>not</strong> prefix it with <code>hub.docker.com/</code>. That is the
+                website, not the registry, and causes an “image not found” pull error.
+            </p>
+            <p class="note">
+                <strong>Authentication:</strong> the API key is optional <em>on Azure</em>, where
+                the app uses <strong>managed identity</strong> by default. When the image runs
+                <strong>outside Azure</strong> (local Docker, another cloud, on-prem) managed
+                identity is unavailable, so you must supply <code>AZURE_OPENAI_API_KEY</code>.
+            </p>
+
+            <h3>Azure App Service</h3>
+            <p>Run the image directly as a Linux Web App for Containers:</p>
+            <pre><button class="copy" data-copy>Copy</button>az group create --name rg-chat --location westeurope
+
+az appservice plan create --name plan-chat --resource-group rg-chat --is-linux --sku B1
+
+az webapp create --name &lt;app-name&gt; --resource-group rg-chat --plan plan-chat \
+    --container-image-name docker.io/congiuluc/foundry-test-chatbot:latest
+
+az webapp config appsettings set --name &lt;app-name&gt; --resource-group rg-chat --settings \
+    WEBSITES_PORT=8080 \
+    AI_MODE=model \
+    AZURE_OPENAI_ENDPOINT="https://&lt;your-resource&gt;.openai.azure.com/" \
+    AZURE_OPENAI_DEPLOYMENT_NAME="gpt-4o-mini"</pre>
+            <p class="note">
+                The container listens on port <strong>8080</strong>, so set
+                <code>WEBSITES_PORT=8080</code>.
+            </p>
+
+            <h3>Azure Container Apps (from Docker Hub)</h3>
+            <pre><button class="copy" data-copy>Copy</button>az containerapp create \
+    --name chatapp --resource-group rg-chat --environment cae-chat \
+    --image docker.io/congiuluc/foundry-test-chatbot:latest \
+    --target-port 8080 --ingress external \
+    --env-vars \
+        AI_MODE=model \
+        AZURE_OPENAI_ENDPOINT="https://&lt;your-resource&gt;.openai.azure.com/" \
+        AZURE_OPENAI_DEPLOYMENT_NAME="gpt-4o-mini"</pre>
+
+            <h3>Azure Kubernetes Service (AKS)</h3>
+            <p>Save the manifest as <code>chatapp.yaml</code> and apply it:</p>
+            <pre><button class="copy" data-copy>Copy</button>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chatapp
+  template:
+    metadata:
+      labels:
+        app: chatapp
+    spec:
+      containers:
+        - name: chatapp
+          image: congiuluc/foundry-test-chatbot:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AI_MODE
+              value: "model"
+            - name: AZURE_OPENAI_ENDPOINT
+              value: "https://&lt;your-resource&gt;.openai.azure.com/"
+            - name: AZURE_OPENAI_DEPLOYMENT_NAME
+              value: "gpt-4o-mini"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chatapp
+spec:
+  type: LoadBalancer
+  selector:
+    app: chatapp
+  ports:
+    - port: 80
+      targetPort: 8080</pre>
+            <pre><button class="copy" data-copy>Copy</button>az aks get-credentials --resource-group rg-chat --name &lt;aks-cluster&gt;
+kubectl apply -f chatapp.yaml
+kubectl get service chatapp   # note the EXTERNAL-IP once provisioned</pre>
+
+            <h3>Build your own image</h3>
 
             <h3>1. Build the widget bundle</h3>
             <pre><button class="copy" data-copy>Copy</button>cd src/ChatApp/widget
@@ -561,6 +801,19 @@ dotnet run --project src/ChatApp/ChatApp.csproj</pre>
                 }
             });
         });
+
+        // Dark / light theme toggle (persisted in localStorage).
+        const themeToggle = document.getElementById("themeToggle");
+        if (themeToggle) {
+            themeToggle.addEventListener("click", () => {
+                const root = document.documentElement;
+                const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+                root.setAttribute("data-theme", next);
+                try {
+                    localStorage.setItem("docs-theme", next);
+                } catch (e) { /* ignore */ }
+            });
+        }
     </script>
 </body>
 </html>

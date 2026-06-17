@@ -83,7 +83,7 @@ jobs:
           body: |
             ## Docker image
 
-            Published to Docker Hub: [${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }}](https://hub.docker.com/r/${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }})
+            Published to Docker Hub: [${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }}](https://hub.docker.com/repository/docker/${{ env.DOCKERHUB_NAMESPACE }}/${{ env.IMAGE_NAME }})
 
             Tags:
 
